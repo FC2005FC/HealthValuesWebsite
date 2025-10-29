@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Values Survey – Present & 2075</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root { --maxw: 1100px; --brand: #0b6bff; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      /* deeper red gradient background */
+      background: linear-gradient(180deg, #ffcccc 0%, #ff9999 50%, #ff7a7a 100%);
+    }
+    .page { width: 100%; max-width: var(--maxw); padding: 24px 16px 50px; }
+    h1 { margin: 0 0 8px; font-size: 1.7rem; }
+    p  { margin: 6px 0 12px; line-height: 1.5; }
+    ul.values { margin: 8px 0 16px; padding-left: 18px; }
+    .grid { display: grid; gap: 22px; grid-template-columns: 1fr; }
+    @media (min-width: 920px){ .grid { grid-template-columns: 1fr 1fr; } }
+    .card {
+      border: 1px solid #f3cfcf;
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fff;
+    }
+    .title { display: flex; align-items: baseline; gap: 8px; }
+    .badge {
+      font-size: .8rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ffe6e6;
+      color: #a31b1b;
+    }
+    .subtitle { color: #555; font-size: .95rem; }
+    .plotbox {
+      width: 100%;
+      border: 1px solid #f2bcbc;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      background: #fffaf9;
+    }
+
+    /* slightly bigger plot area */
+    svg {
+      width: 580px;
+      height: 580px;
+      background: #f8fbff;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+    }
+    .tri {
+      fill: #fce8e8;
+      stroke: #b84d4d;
+      stroke-width: 3;
+    }
+    .axis {
+      font-size: 16px;
+      fill: #111;
+      text-anchor: middle;
+      font-weight: 600;
+    }
+    .dot {
+      fill: #e82020;
+      stroke: #fff;
+      stroke-width: 2;
+      display: none;
+    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--brand);
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .55; cursor: not-allowed; }
+    .status { opacity: .85; font-size: .95rem; }
+    .foot { margin-top: 14px; font-size: .9rem; color: #555; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+</head>
+<body>
+  <div class="page">
+    <h1>Health Values Survey</h1>
+    <p>Click inside each triangle to place a dot that reflects the balance of the three values. Submit once for each scenario.</p>
+
+    <ul class="values">
+      <li><strong id="labelA">Health Outcomes</strong></li>
+      <li><strong id="labelB">Equity & Access</strong></li>
+      <li><strong id="labelC">Quality of Care</strong></li>
+    </ul>
+
+    <div class="grid">
+      <!-- PRESENT -->
+      <section class="card">
+        <div class="title"><h2 style="margin:0">Present Day</h2><span class="badge">scenario: present</span></div>
+        <div class="subtitle">Click inside the triangle to place your dot. Submit once.</div>
+        <div class="plotbox">
+          <svg id="svg-present" viewBox="0 0 1000 1000" aria-label="ternary present">
+            <polygon class="tri" points="500,150 150,850 850,850"></polygon>
+            <text class="axis" x="500" y="95">Health Outcomes</text>
+            <text class="axis" x="110"  y="900">Equity & Access</text>
+            <text class="axis" x="890" y="900">Quality of Care</text>
+            <circle id="dot-present" class="dot" r="10" cx="0" cy="0"></circle>
+          </svg>
+        </div>
+        <div class="row">
+          <div>Chosen (A,B,C): <strong id="abc-present">–</strong></div>
+          <button id="btn-present" disabled>Submit</button>
+          <div id="status-present" class="status">Status: ready.</div>
+        </div>
+      </section>
+
+      <!-- 2075 -->
+      <section class="card">
+        <div class="title"><h2 style="margin:0">Year 2075</h2><span class="badge">scenario: 2075</span></div>
+        <div class="subtitle">Click inside the triangle to place your dot. Submit once.</div>
+        <div class="plotbox">
+          <svg id="svg-2075" viewBox="0 0 1000 1000" aria-label="ternary 2075">
+            <polygon class="tri" points="500,150 150,850 850,850"></polygon>
+            <text class="axis" x="500" y="95">Health Outcomes</text>
+            <text class="axis" x="110"  y="900">Equity & Access</text>
+            <text class="axis" x="890" y="900">Quality of Care</text>
+            <circle id="dot-2075" class="dot" r="10" cx="0" cy="0"></circle>
+          </svg>
+        </div>
+        <div class="row">
+          <div>Chosen (A,B,C): <strong id="abc-2075">–</strong></div>
+          <button id="btn-2075" disabled>Submit</button>
+          <div id="status-2075" class="status">Status: ready.</div>
+        </div>
+      </section>
+    </div>
+
+    <p class="foot">Tip: You can only submit once per scenario on this device. Thank you for participating!</p>
+  </div>
+
+  <script>
+    const LABELS = { a:"Health Outcomes", b:"Equity & Access", c:"Quality of Care" };
+    labelA.textContent = LABELS.a; labelB.textContent = LABELS.b; labelC.textContent = LABELS.c;
+
+    const SUPABASE_URL = "https://ivpdsjagkkyzljmbnhdj.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml2cGRzamFna2t5emxqbWJuaGRqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjAwMjgyNDIsImV4cCI6MjA3NTYwNDI0Mn0.EM4fG_Yx3KTB9FqJSSLa_6427Yj42Mi2cMjVRiQnPWI";
+    const RESPONSES_TABLE = "responses";
+
+    let supabaseClient = null;
+    function initSupabaseSafely(){
+      try {
+        if (!window.supabase) throw new Error("supabase-js not loaded yet");
+        supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      } catch (e) {
+        console.warn("Supabase disabled:", e.message);
+        supabaseClient = null;
+      }
+    }
+    initSupabaseSafely();
+    window.addEventListener('load', initSupabaseSafely);
+
+    const V0={x:500,y:150}, V1={x:150,y:850}, V2={x:850,y:850};
+    const area=(p,q,r)=>Math.abs((p.x*(q.y-r.y)+q.x*(r.y-p.y)+r.x*(p.y-q.y))/2);
+    const bary=P=>{ const A=area(V0,V1,V2); return {a:area(P,V1,V2)/A,b:area(V0,P,V2)/A,c:area(V0,V1,P)/A}; };
+    const inside=({a,b,c})=>{ const e=-1e-6; return a>=e&&b>=e&&c>=e&&Math.abs(a+b+c-1)<1e-4; };
+    const fromBary=({a,b,c})=>({x:a*V0.x+b*V1.x+c*V2.x,y:a*V0.y+b*V1.y+c*V2.y});
+
+    function setupTriangle(svgId,dotId,abcId,btnId,statusId,scenario){
+      const svg=document.getElementById(svgId);
+      const dot=document.getElementById(dotId);
+      const abcEl=document.getElementById(abcId);
+      const btn=document.getElementById(btnId);
+      const statusEl=document.getElementById(statusId);
+      const setStatus=m=>statusEl.textContent="Status: "+m;
+      const lockKey=`submitted-${scenario}`;
+
+      svg.addEventListener('click',evt=>{
+        const r=svg.getBoundingClientRect();
+        const P={x:(evt.clientX-r.left)*(1000/r.width), y:(evt.clientY-r.top)*(1000/r.height)};
+        const w=bary(P); if(!inside(w)){ setStatus("Click inside the triangle."); return; }
+        const s=w.a+w.b+w.c; w.a/=s; w.b/=s; w.c/=s;
+        const pos=fromBary(w); dot.setAttribute('cx',pos.x); dot.setAttribute('cy',pos.y); dot.style.display='block';
+        svg.dataset.a=w.a; svg.dataset.b=w.b; svg.dataset.c=w.c;
+        abcEl.textContent=`${w.a.toFixed(2)}, ${w.b.toFixed(2)}, ${w.c.toFixed(2)}`;
+        btn.disabled=false; setStatus("Dot placed. Click Submit to record.");
+      });
+
+      btn.addEventListener('click', async ()=>{
+        const A=parseFloat(svg.dataset.a), B=parseFloat(svg.dataset.b), C=parseFloat(svg.dataset.c);
+        if(!isFinite(A)||!isFinite(B)||!isFinite(C)){ setStatus("Click inside the triangle first."); return; }
+        btn.disabled=true; setStatus("Submitting…");
+
+        try {
+          const { data, error } = await supabaseClient
+            .from(RESPONSES_TABLE)
+            .insert([{ value_a: A, value_b: B, value_c: C, scenario }])
+            .select('id');
+          if (error) {
+            console.error('Supabase insert error:', error);
+            setStatus('⚠️ Insert failed: ' + (error.message || 'unknown error'));
+            btn.disabled = false;
+            return;
+          }
+          localStorage.setItem(lockKey,'1'); btn.textContent="Submitted";
+          setStatus("✅ Saved to Supabase. Thank you!");
+        } catch (err) {
+          console.error('Client/network error:', err);
+          setStatus('⚠️ Client/network error — try again.');
+          btn.disabled = false;
+        }
+      });
+    }
+
+    setupTriangle('svg-present','dot-present','abc-present','btn-present','status-present','present');
+    setupTriangle('svg-2075','dot-2075','abc-2075','btn-2075','status-2075','2075');
+  </script>
+</body>
+</html>
